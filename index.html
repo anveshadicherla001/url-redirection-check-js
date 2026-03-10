@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile Popup Test</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    h1 {
+      color: #333;
+      font-size: 1.5rem;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.1rem;
+      color: #333;
+    }
+    .card p {
+      color: #666;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    button {
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-danger {
+      background: #dc3545;
+      color: white;
+    }
+    .btn-success {
+      background: #28a745;
+      color: white;
+    }
+    .btn-primary {
+      background: #007bff;
+      color: white;
+    }
+    .btn-warning {
+      background: #ffc107;
+      color: #333;
+    }
+    .status {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .status.blocked {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+    }
+    .device-info {
+      background: #e9ecef;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      word-break: break-all;
+      margin-bottom: 20px;
+    }
+    .log {
+      background: #1e1e1e;
+      color: #0f0;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.75rem;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 20px;
+    }
+    .log-entry {
+      margin: 4px 0;
+    }
+    .log-entry.error {
+      color: #ff6b6b;
+    }
+    .log-entry.warn {
+      color: #ffd93d;
+    }
+  </style>
+</head>
+<body>
+  <h1>Mobile Popup Behavior Test</h1>
+  
+  <div class="device-info">
+    <strong>Device:</strong> <span id="device-type">Detecting...</span><br>
+    <strong>User Agent:</strong> <span id="user-agent"></span>
+  </div>
+
+  <!-- Test 1: Async window.open (should be BLOCKED) -->
+  <div class="card">
+    <h2>Test 1: window.open() after async call</h2>
+    <p>Simulates your current code - calls window.open() after a setTimeout (like an HTTP response). <strong>This should be BLOCKED on mobile.</strong></p>
+    <button class="btn-danger" onclick="testAsyncWindowOpen()">
+      Run Test (Async → window.open)
+    </button>
+    <div id="test1-status" class="status" style="display:none;"></div>
+  </div>
+
+  <!-- Test 2: Direct window.open (may work) -->
+  <div class="card">
+    <h2>Test 2: Direct window.open() on click</h2>
+    <p>Opens window directly on user click - no async delay. <strong>This might work on some browsers.</strong></p>
+    <button class="btn-warning" onclick="testDirectWindowOpen()">
+      Run Test (Direct window.open)
+    </button>
+    <div id="test2-status" class="status" style="display:none;"></div>
+  </div>
+
+  <!-- Test 3: window.location.href (should WORK) -->
+  <div class="card">
+    <h2>Test 3: window.location.href after async</h2>
+    <p>Uses location.href instead of window.open after async call. <strong>This should WORK.</strong></p>
+    <button class="btn-success" onclick="testAsyncLocationHref()">
+      Run Test (Async → location.href)
+    </button>
+    <div id="test3-status" class="status" style="display:none;"></div>
+  </div>
+
+  <!-- Test 4: Anchor link (should WORK) -->
+  <div class="card">
+    <h2>Test 4: Regular anchor link</h2>
+    <p>Standard &lt;a&gt; tag navigation. <strong>Always works.</strong></p>
+    <a href="https://example.com" target="_blank" style="text-decoration: none;">
+      <button class="btn-primary" type="button">
+        Open via &lt;a&gt; tag
+      </button>
+    </a>
+  </div>
+
+  <!-- Console Log -->
+  <div class="log" id="log">
+    <div class="log-entry">Console log initialized...</div>
+  </div>
+
+  <script>
+    const TEST_URL = 'https://example.com';
+    
+    // Device detection (same as your Angular code)
+    function isMobileOrTablet() {
+      const userAgent = navigator.userAgent.toLowerCase();
+      const isMobileUA = /mobile|tablet|android|ipad|iphone|ipod/.test(userAgent);
+      const isIPadOS = navigator.maxTouchPoints > 1 && /macintosh/.test(userAgent);
+      return isMobileUA || isIPadOS;
+    }
+
+    // Initialize device info
+    document.getElementById('user-agent').textContent = navigator.userAgent;
+    document.getElementById('device-type').textContent = isMobileOrTablet() 
+      ? '📱 Mobile/Tablet Detected' 
+      : '💻 Desktop Detected';
+
+    // Logging helper
+    function log(message, type = 'info') {
+      const logDiv = document.getElementById('log');
+      const entry = document.createElement('div');
+      entry.className = 'log-entry ' + type;
+      entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+      logDiv.appendChild(entry);
+      logDiv.scrollTop = logDiv.scrollHeight;
+    }
+
+    // Test 1: Async window.open (replicates your issue)
+    function testAsyncWindowOpen() {
+      const statusEl = document.getElementById('test1-status');
+      statusEl.style.display = 'block';
+      statusEl.className = 'status';
+      statusEl.textContent = 'Simulating async call (2 sec)...';
+      log('Test 1: Starting async simulation...');
+
+      // Simulate HTTP call with setTimeout
+      setTimeout(() => {
+        log('Test 1: Async complete, attempting window.open()...');
+        const newWindow = window.open(TEST_URL, '_blank');
+        
+        if (newWindow === null || typeof newWindow === 'undefined') {
+          statusEl.className = 'status blocked';
+          statusEl.textContent = '❌ BLOCKED! window.open() returned null/undefined';
+          log('Test 1: BLOCKED - popup was prevented', 'error');
+        } else {
+          statusEl.className = 'status success';
+          statusEl.textContent = '✅ Window opened successfully!';
+          log('Test 1: SUCCESS - window opened', 'info');
+        }
+      }, 2000);
+    }
+
+    // Test 2: Direct window.open on click
+    function testDirectWindowOpen() {
+      const statusEl = document.getElementById('test2-status');
+      statusEl.style.display = 'block';
+      log('Test 2: Attempting direct window.open()...');
+      
+      const newWindow = window.open(TEST_URL, '_blank');
+      
+      if (newWindow === null || typeof newWindow === 'undefined') {
+        statusEl.className = 'status blocked';
+        statusEl.textContent = '❌ BLOCKED! Even direct click was blocked';
+        log('Test 2: BLOCKED', 'error');
+      } else {
+        statusEl.className = 'status success';
+        statusEl.textContent = '✅ Window opened successfully!';
+        log('Test 2: SUCCESS', 'info');
+      }
+    }
+
+    // Test 3: location.href after async
+    function testAsyncLocationHref() {
+      const statusEl = document.getElementById('test3-status');
+      statusEl.style.display = 'block';
+      statusEl.className = 'status';
+      statusEl.textContent = 'Simulating async call (2 sec)... Will redirect to example.com';
+      log('Test 3: Starting async simulation...');
+
+      setTimeout(() => {
+        log('Test 3: Async complete, using window.location.href...');
+        window.location.href = TEST_URL;
+      }, 2000);
+    }
+
+    log('Tests ready. Device: ' + (isMobileOrTablet() ? 'Mobile' : 'Desktop'));
+  </script>
+</body>
+</html>
